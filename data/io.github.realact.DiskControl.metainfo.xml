@@ -27,6 +27,11 @@
   <url type="contact">https://realact.net</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.1" date="2026-12-11">
+      <description>
+        <p>The Overview's legend also lists Other files, the grey part of the gauge, and the Data partition is no longer named after one of its mount points.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-11">
       <description>
         <p>The Overview's gauge shows in colour how much space junk files, large and old files, duplicates and app leftovers take, with a legend and how much can be reclaimed. The Data partition is found reliably, and the total disk space is the disk's real size.</p>
