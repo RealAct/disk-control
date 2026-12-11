@@ -43,6 +43,9 @@ signals:
     void aboutRequested();
     void memoryControlRequested();
 
+private slots:
+    void measureNext();
+
 protected:
     void closeEvent(QCloseEvent *e) override;
     void showEvent(QShowEvent *e) override;
@@ -58,4 +61,5 @@ private:
     ToolPage *m_tools[5] = {};
     std::function<bool()> m_closeHandler;
     bool m_shownOnce = false;
+    QList<int> m_measureQueue; // tools still to measure for the Overview
 };

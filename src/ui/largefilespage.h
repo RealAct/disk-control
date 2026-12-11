@@ -47,6 +47,7 @@ protected:
     QVector<CleanItem> selectedItems(QStringList *lines) const override;
     QByteArray pathOfRow(QTreeWidgetItem *row) const override;
     bool autoScan() const override { return false; }
+    qint64 reclaimable(int *items) const override;
 
 private:
     QVector<FoundFile> m_files;

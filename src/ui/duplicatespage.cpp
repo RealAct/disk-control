@@ -190,6 +190,24 @@ void DuplicatesPage::onItemChanged(QTreeWidgetItem *item, int column)
     showResult(tr("One copy of each file is always kept."), false);
 }
 
+qint64 DuplicatesPage::reclaimable(int *items) const
+{
+    // Every copy but one, in the groups still listed.
+    qint64 total = 0;
+    *items = 0;
+    for (int i = 0; i < tree()->topLevelItemCount(); ++i) {
+        const QTreeWidgetItem *top = tree()->topLevelItem(i);
+        if (top->childCount() < 2)
+            continue;
+        const int g = top->child(0)->data(0, GroupRole).toInt();
+        if (g < 0 || g >= m_groups.size())
+            continue;
+        total += m_groups.at(g).size * (top->childCount() - 1);
+        ++*items;
+    }
+    return total;
+}
+
 QVector<CleanItem> DuplicatesPage::selectedItems(QStringList *lines) const
 {
     QVector<CleanItem> out;

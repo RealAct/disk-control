@@ -27,6 +27,11 @@
   <url type="contact">https://realact.net</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-11">
+      <description>
+        <p>The Overview shows how much each tool found, Deepin's Data partition (optional) and the total disk space.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-11">
       <description>
         <p>First release: junk files, large and old files, duplicates, app leftovers, tray icon and Memory Control integration.</p>

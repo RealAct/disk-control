@@ -22,6 +22,7 @@ protected:
     QList<QByteArray> extraRoots() const override { return {}; }
     void updateSummary() override;
     void removeSelected(RemoveMode mode) override;
+    qint64 reclaimable(int *items) const override;
 
 private:
     void runPurge();

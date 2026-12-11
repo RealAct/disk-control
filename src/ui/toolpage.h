@@ -40,11 +40,18 @@ public:
 
     // The page became visible: scans the first time, if it should.
     void activate();
+    // Scans once in the background, for the Overview's cards, unless it already has.
+    // Returns true if a scan started.
+    bool measureQuietly();
     bool isBusy() const;
+    // Busy with something the user started (not a background measurement).
+    bool isBusyForUser() const { return isBusy() && !m_quiet; }
     virtual void startScan() = 0;
 
 signals:
     void busyChanged(bool busy);
+    // After each scan or clean-up: what the results hold. known is false when a scan was stopped.
+    void measured(qint64 bytes, int items, bool known);
 
 protected:
     QHBoxLayout *optionsRow() const { return m_options; }
@@ -63,6 +70,8 @@ protected:
     virtual QString progressText() const;
     virtual void updateSummary() {}
     virtual bool autoScan() const { return true; }
+    // What the current results could free, for the Overview (and how many items).
+    virtual qint64 reclaimable(int *items) const = 0;
     void setActionsEnabled(bool on);
     QList<PillButton *> m_actions;          // disabled while busy or nothing is selected
 
@@ -98,4 +107,5 @@ private:
     QString m_folderKey;
     QLabel *m_folderLabel = nullptr;
     bool m_scannedOnce = false;
+    bool m_quiet = false;
 };

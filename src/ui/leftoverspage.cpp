@@ -213,6 +213,27 @@ void LeftoversPage::removeSelected(RemoveMode mode)
         FileListPage::removeSelected(mode);
 }
 
+qint64 LeftoversPage::reclaimable(int *items) const
+{
+    // The leftovers that are ticked by default: not the "possibly unused" folders.
+    qint64 total = 0;
+    *items = 0;
+    for (int i = 0; i < tree()->topLevelItemCount(); ++i) {
+        const QTreeWidgetItem *top = tree()->topLevelItem(i);
+        for (int k = 0; k < top->childCount(); ++k) {
+            const QVariant v = top->child(k)->data(0, ResultItem::IndexRole);
+            if (top == m_purgeRow || !v.isValid() || v.toInt() < 0 || v.toInt() >= m_found.size())
+                continue;
+            const Leftover &l = m_found.at(v.toInt());
+            if (l.kind == LeftoverKind::Unmatched)
+                continue;
+            total += l.item.bytes;
+            ++*items;
+        }
+    }
+    return total;
+}
+
 void LeftoversPage::afterRemoving(const RemoveReport &report, RemoveMode mode)
 {
     FileListPage::afterRemoving(report, mode);

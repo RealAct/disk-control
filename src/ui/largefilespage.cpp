@@ -247,6 +247,21 @@ void LargeFilesPage::startScan()
                 });
 }
 
+qint64 LargeFilesPage::reclaimable(int *items) const
+{
+    // The files still listed.
+    qint64 total = 0;
+    *items = 0;
+    for (int i = 0; i < tree()->topLevelItemCount(); ++i) {
+        const int k = tree()->topLevelItem(i)->data(0, ResultItem::IndexRole).toInt();
+        if (k >= 0 && k < m_files.size()) {
+            total += m_files.at(k).id.size;
+            ++*items;
+        }
+    }
+    return total;
+}
+
 QVector<CleanItem> LargeFilesPage::selectedItems(QStringList *lines) const
 {
     QVector<CleanItem> out;

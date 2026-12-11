@@ -50,6 +50,8 @@ void Settings::setLeftoverUnusedDays(int v)
 QStringList Settings::excludedFolders() const { return m_s.value(QStringLiteral("scan/exclude")).toStringList(); }
 void Settings::setExcludedFolders(const QStringList &v) { m_s.setValue(QStringLiteral("scan/exclude"), v); emit changed(); }
 
+bool Settings::showDataPartition() const { return m_s.value(QStringLiteral("overview/dataPartition"), true).toBool(); }
+void Settings::setShowDataPartition(bool v) { m_s.setValue(QStringLiteral("overview/dataPartition"), v); emit changed(); }
 bool Settings::lowSpaceWarning() const { return m_s.value(QStringLiteral("alerts/lowSpace"), true).toBool(); }
 void Settings::setLowSpaceWarning(bool v) { m_s.setValue(QStringLiteral("alerts/lowSpace"), v); emit changed(); }
 int Settings::lowSpacePercent() const { return qBound(3, m_s.value(QStringLiteral("alerts/lowSpacePercent"), 10).toInt(), 50); }
