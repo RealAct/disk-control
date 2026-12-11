@@ -31,6 +31,10 @@ public:
     QStringList excludedFolders() const;
     void setExcludedFolders(const QStringList &v);
 
+    // Overview: also show Deepin's Data partition (/data) when it is a partition of its own.
+    bool showDataPartition() const;
+    void setShowDataPartition(bool v);
+
     bool lowSpaceWarning() const;
     void setLowSpaceWarning(bool v);
     int lowSpacePercent() const;  // 3..50

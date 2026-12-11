@@ -159,6 +159,18 @@ void ToolPage::activate()
     }
 }
 
+bool ToolPage::measureQuietly()
+{
+    if (m_scannedOnce || isBusy())
+        return false;
+    m_scannedOnce = true;
+    m_quiet = true;
+    startScan();
+    if (!isBusy())
+        m_quiet = false;
+    return isBusy();
+}
+
 bool ToolPage::isBusy() const
 {
     return m_task->isRunning();
@@ -183,6 +195,10 @@ void ToolPage::endWork()
     m_scan->setEnabled(true);
     refreshEmptyState();
     updateSummary();
+    m_quiet = false;
+    int items = 0;
+    const qint64 bytes = reclaimable(&items);
+    emit measured(bytes, items, !m_task->isCancelled());
     emit busyChanged(false);
 }
 

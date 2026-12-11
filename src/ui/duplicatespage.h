@@ -22,6 +22,7 @@ protected:
     bool topRowObsolete(QTreeWidgetItem *top) const override;
     QString progressText() const override;
     bool autoScan() const override { return false; }
+    qint64 reclaimable(int *items) const override;
 
 private:
     void autoSelect();

@@ -21,6 +21,7 @@
 #include <QStackedWidget>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <memory>
 
 #ifdef DC_WITH_DTK
 #include <DTitlebar>
@@ -171,7 +172,7 @@ MainWindow::MainWindow(Settings *settings, Privileged *priv, QWidget *parent)
 
     // ---- Pages ----
     m_stack = new QStackedWidget;
-    m_overview = new OverviewPage;
+    m_overview = new OverviewPage(settings);
     m_junk = new JunkPage(settings, priv);
     m_large = new LargeFilesPage(settings);
     m_dupes = new DuplicatesPage(settings);
@@ -186,7 +187,12 @@ MainWindow::MainWindow(Settings *settings, Privileged *priv, QWidget *parent)
     h->addWidget(m_stack, 1);
     connect(m_overview, &OverviewPage::toolRequested, this, &MainWindow::showModule);
     connect(m_overview, &OverviewPage::memoryControlRequested, this, &MainWindow::memoryControlRequested);
-    connect(m_junk, &JunkPage::measured, m_overview, &OverviewPage::setJunkBytes);
+    for (int i = 1; i < 5; ++i) {
+        const auto module = SisterApp::Module(i);
+        connect(m_tools[i], &ToolPage::measured, m_overview, [this, module](qint64 bytes, int items, bool known) {
+            m_overview->setMeasure(module, bytes, items, known);
+        });
+    }
 
     setCentralWidget(body);
 
@@ -196,7 +202,9 @@ MainWindow::MainWindow(Settings *settings, Privileged *priv, QWidget *parent)
     int contentW = 850;
     for (int i = 1; i < 5; ++i)
         contentW = qMax(contentW, m_tools[i]->minimumSizeHint().width() + 24);
-    QSize want(qMax(1060, side->width() + 20 + contentW), 780);
+    // Tall enough for the whole Overview (its disk rows and the cards' notes) without scrolling.
+    const int overviewH = m_overview->sizeHint().height() + 44 /* page margins */ + 50 /* title bar */ + 24 /* notes */;
+    QSize want(qMax(1060, side->width() + 20 + contentW), qMax(780, overviewH));
     if (const QScreen *s = screen()) {
         const QSize avail = s->availableGeometry().size();
         want = want.boundedTo(avail - QSize(40, 40));
@@ -216,10 +224,29 @@ void MainWindow::showModule(SisterApp::Module m)
         m_tools[i]->activate();
 }
 
+void MainWindow::measureNext()
+{
+    while (!m_measureQueue.isEmpty()) {
+        const int i = m_measureQueue.takeFirst();
+        ToolPage *page = m_tools[i];
+        if (!page->measureQuietly())
+            continue; // already scanned (or busy) because the user got there first
+        m_overview->setChecking(SisterApp::Module(i));
+        auto conn = std::make_shared<QMetaObject::Connection>();
+        *conn = connect(page, &ToolPage::busyChanged, this, [this, conn](bool busy) {
+            if (busy)
+                return;
+            disconnect(*conn);
+            QTimer::singleShot(200, this, &MainWindow::measureNext);
+        });
+        return;
+    }
+}
+
 bool MainWindow::isBusy() const
 {
     for (ToolPage *t : m_tools)
-        if (t && t->isBusy())
+        if (t && t->isBusyForUser())
             return true;
     return false;
 }
@@ -240,7 +267,9 @@ void MainWindow::showEvent(QShowEvent *e)
         m_tools[i]->activate();
     if (!m_shownOnce) {
         m_shownOnce = true;
-        // Measure junk quietly in the background, for the Overview's Junk files card.
-        QTimer::singleShot(400, m_junk, [this] { m_junk->activate(); });
+        // Measure each tool quietly in the background, one after the other, for the
+        // Overview's cards. Each scan runs at low priority and only once per session.
+        m_measureQueue = {1, 4, 2, 3}; // junk, leftovers, large files, then the slowest: duplicates
+        QTimer::singleShot(400, this, &MainWindow::measureNext);
     }
 }

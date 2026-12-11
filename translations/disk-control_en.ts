@@ -120,4 +120,14 @@
             </translation>
         </message>
     </context>
+    <context>
+        <name>OverviewPage</name>
+        <message numerus="yes">
+            <source>%1 in %n large file(s)</source>
+            <translation>
+                <numerusform>%1 in %n large file</numerusform>
+                <numerusform>%1 in %n large files</numerusform>
+            </translation>
+        </message>
+    </context>
 </TS>

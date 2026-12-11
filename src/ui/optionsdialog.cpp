@@ -88,6 +88,15 @@ OptionsDialog::OptionsDialog(Settings *s, QWidget *parent)
     general->addLayout(closeRow);
     root->addWidget(section(tr("General"), general));
 
+    // ---- Overview ----
+    auto *overview = new QVBoxLayout;
+    auto *data = new QCheckBox(tr("Show the Data partition (/data)"));
+    data->setToolTip(tr("Deepin keeps your files on a Data partition of its own. Shown only when /data is a separate partition."));
+    data->setChecked(s->showDataPartition());
+    connect(data, &QCheckBox::toggled, s, &Settings::setShowDataPartition);
+    overview->addWidget(data);
+    root->addWidget(section(tr("Overview"), overview));
+
     // ---- Low disk space ----
     auto *alertLay = new QHBoxLayout;
     auto *alert = new QCheckBox(tr("Warn me when free space falls below"));

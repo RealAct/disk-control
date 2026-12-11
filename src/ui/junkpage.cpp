@@ -127,7 +127,6 @@ void JunkPage::populate()
             m_found += c.bytes;
     }
     setEmptyText(tr("No junk found. Your disk is tidy."));
-    emit measured(m_found);
 }
 
 qint64 JunkPage::selectedBytes(QVector<CleanItem> *items, QStringList *lines, QStringList *systemWords) const

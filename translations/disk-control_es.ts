@@ -956,6 +956,18 @@
             <source>Memory Control</source>
             <translation>Memory Control</translation>
         </message>
+        <message>
+            <source>Show the Data partition (/data)</source>
+            <translation>Mostrar la partición Data (/data)</translation>
+        </message>
+        <message>
+            <source>Deepin keeps your files on a Data partition of its own. Shown only when /data is a separate partition.</source>
+            <translation>Deepin guarda tus archivos en una partición Data propia. Solo se muestra cuando /data es una partición separada.</translation>
+        </message>
+        <message>
+            <source>Overview</source>
+            <translation>Resumen</translation>
+        </message>
     </context>
     <context>
         <name>OverviewPage</name>
@@ -1042,6 +1054,45 @@
         <message>
             <source>Nothing to clean</source>
             <translation>Nada que limpiar</translation>
+        </message>
+        <message>
+            <source>Data (/data)</source>
+            <translation>Data (/data)</translation>
+        </message>
+        <message>
+            <source>Total disk space</source>
+            <translation>Espacio total en disco</translation>
+        </message>
+        <message>
+            <source>All partitions of this computer's disks, without removable drives.</source>
+            <translation>Todas las particiones de los discos de este equipo, sin las unidades extraíbles.</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Comprobando…</translation>
+        </message>
+        <message numerus="yes">
+            <source>%1 in %n large file(s)</source>
+            <translation>
+                <numerusform>%1 en %n archivo grande</numerusform>
+                <numerusform>%1 en %n archivos grandes</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>No large files found</source>
+            <translation>No se encontraron archivos grandes</translation>
+        </message>
+        <message>
+            <source>%1 can be freed</source>
+            <translation>Se pueden liberar %1</translation>
+        </message>
+        <message>
+            <source>No duplicates found</source>
+            <translation>No se encontraron duplicados</translation>
+        </message>
+        <message>
+            <source>No leftovers found</source>
+            <translation>No se encontraron restos</translation>
         </message>
     </context>
     <context>

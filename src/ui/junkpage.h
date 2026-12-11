@@ -17,11 +17,9 @@ public:
     static QString categoryName(JunkKind k);
     static QString categoryHint(JunkKind k);
 
-signals:
-    void measured(qint64 bytes); // after each scan: what can be cleaned
-
 protected:
     void updateSummary() override;
+    qint64 reclaimable(int *items) const override { *items = int(m_cats.size()); return m_found; }
 
 private:
     void populate();

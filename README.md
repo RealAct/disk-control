@@ -9,8 +9,11 @@ Disk Control is the sister app of [Memory Control](https://github.com/RealAct/me
 
 ## Features
 
-- **Overview**: how full your home disk is, how much junk can be cleaned, and one-click access to
-  every tool and to Memory Control.
+- **Overview**: how full your home disk is, the system disk when it is separate, Deepin's Data
+  partition (`/data`, optional in Options → Overview) and the total space of all your disks.
+  Each tool's card shows how much it found (junk and leftovers that can be cleaned, space held
+  by duplicate copies, large files), measured once in the background at low priority, one tool
+  after another, when the window first opens; and one-click access to every tool and to Memory Control.
 - **Junk files**: app caches, thumbnails, Flatpak caches, the Trash, old temporary files and old
   logs in your home folder; plus, with an administrator password, downloaded package files
   (`apt clean`), rotated system logs, crash reports and the systemd journal (kept to 2 weeks).
@@ -69,8 +72,9 @@ Disk Control is built so that a wrong click cannot cost you important files:
 - Scans run on one background thread with low CPU priority (`nice 10`) and idle I/O priority;
   duplicate hashing reads files with `O_NOATIME` and tells the kernel not to keep them in the page cache, so a scan of a big
   disk doesn't slow down what you are doing or push your apps out of memory.
-- Nothing runs in the background: the tray only checks free space every 10 minutes (one
-  `statvfs` call). The main window is created on first use.
+- While the window is closed nothing runs: the tray only checks free space every 10 minutes (one
+  `statvfs` call). The main window is created on first use, and the Overview's measurements run
+  once per session, one tool at a time, at the same low priority as any other scan.
 - Measured on Qt 6: about 3.3 MB of private memory in the tray, about 5.3 MB with the window open
   (the DTK build adds DTK's own shared libraries).
 
@@ -150,7 +154,7 @@ To build one yourself, on the system you want to install it on:
 ```sh
 sudo apt install devscripts debhelper
 dpkg-buildpackage -us -uc -b
-sudo apt install ../disk-control_0.1.0_amd64.deb
+sudo apt install ../disk-control_0.2.0_amd64.deb
 ```
 
 The package build fails if any installed file is missing the credits (`tests/check-credits.sh`).
