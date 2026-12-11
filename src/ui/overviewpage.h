@@ -30,7 +30,12 @@ signals:
 
 private:
     Settings *m_settings;
+    void updateGauge();
+
     RingGauge *m_gauge;
+    QLabel *m_reclaim;          // "Up to 38 GB can be reclaimed", under the gauge
+    qint64 m_homeTotal = 0, m_homeUsed = 0;
+    qint64 m_found[5] = {-1, -1, -1, -1, -1}; // per tool; -1 while not measured
     QLabel *m_diskTitle;
     LegendRow *m_used, *m_free, *m_total;
     QVBoxLayout *m_otherDisks;

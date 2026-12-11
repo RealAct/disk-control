@@ -53,6 +53,7 @@ protected:
 private:
     QStackedWidget *m_stack;
     OverviewPage *m_overview;
+    class QScrollArea *m_overviewArea = nullptr;
     JunkPage *m_junk;
     LargeFilesPage *m_large;
     DuplicatesPage *m_dupes;

@@ -14,7 +14,9 @@
 #include <QSet>
 #include <QGridLayout>
 #include <QLabel>
+#include <QLocale>
 #include <QStorageInfo>
+#include <QStringList>
 #include <QVBoxLayout>
 #include <functional>
 
@@ -39,9 +41,9 @@ QWidget *toolTile(const QString &icon, const QString &title, const QString &desc
     d->setWordWrap(true);
     lay->addWidget(d, 1);
     if (note) {
-        *note = makeLabel(QString(), 0.95, true);
+        // Every tool is measured when the window first opens.
+        *note = makeLabel(QObject::tr("Checking…"), 0.95, true);
         (*note)->setWordWrap(true);
-        (*note)->hide();
         lay->addWidget(*note);
     }
     auto *btn = new PillButton(QObject::tr("Open"));
@@ -71,12 +73,80 @@ bool isLocalPartition(const QStorageInfo &v)
     const QString name = QFileInfo(QFileInfo(dev).canonicalFilePath()).fileName();
     const QString sys = QFileInfo(QStringLiteral("/sys/class/block/") + name).canonicalFilePath();
     if (!sys.isEmpty()) {
+        QFile ro(sys + QStringLiteral("/ro")); // read-only images the system mounts for itself
+        if (ro.open(QIODevice::ReadOnly) && ro.read(4).trimmed() == "1")
+            return false;
         const QString disk = QFile::exists(sys + QStringLiteral("/partition")) ? QFileInfo(sys).path() : sys;
         QFile removable(disk + QStringLiteral("/removable"));
         if (removable.open(QIODevice::ReadOnly) && removable.read(4).trimmed() == "1")
             return false;
     }
     return true;
+}
+QString canonicalDevice(const QByteArray &device)
+{
+    const QString d = QString::fromLocal8Bit(device);
+    const QString c = QFileInfo(d).canonicalFilePath();
+    return c.isEmpty() ? d : c;
+}
+
+// The whole disks a block device lives on: sda for /dev/sda2, and the disks under an
+// LVM, LUKS or RAID device (followed through /sys/class/block/<dev>/slaves).
+void diskNames(const QString &sysDir, QSet<QString> *out, int depth = 0)
+{
+    if (sysDir.isEmpty() || depth > 8)
+        return;
+    const QStringList slaves = QDir(sysDir + QStringLiteral("/slaves")).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    if (!slaves.isEmpty()) {
+        for (const QString &s : slaves)
+            diskNames(QFileInfo(sysDir + QStringLiteral("/slaves/") + s).canonicalFilePath(), out, depth + 1);
+        return;
+    }
+    if (QFile::exists(sysDir + QStringLiteral("/partition")))
+        out->insert(QFileInfo(QFileInfo(sysDir).path()).fileName());
+    else
+        out->insert(QFileInfo(sysDir).fileName());
+}
+
+QByteArray readSys(const QString &path)
+{
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.read(64).trimmed() : QByteArray();
+}
+
+// "512 GB" or "2 TB", as disks are sold (1 GB = 1000 MB).
+QString nominalSize(qint64 bytes)
+{
+    const double gb = double(bytes) / 1e9;
+    if (gb < 1000)
+        return OverviewPage::tr("%1 GB").arg(qRound(gb));
+    const double tb = gb / 1000;
+    return OverviewPage::tr("%1 TB").arg(QLocale().toString(tb, 'f', qAbs(tb - qRound(tb)) < 0.05 ? 0 : 1));
+}
+
+// Deepin's Data partition: the one labelled _dde_data by its installer, else whatever is
+// mounted on /data, else the partition of its own that holds the home folder.
+QStorageInfo dataPartition(const QStorageInfo &home, const QStorageInfo &root)
+{
+    const QString labelled = QFileInfo(QStringLiteral("/dev/disk/by-label/_dde_data")).canonicalFilePath();
+    if (!labelled.isEmpty()) {
+        QStorageInfo best;
+        for (const QStorageInfo &v : QStorageInfo::mountedVolumes()) {
+            if (!v.isValid() || !v.isReady() || canonicalDevice(v.device()) != labelled)
+                continue;
+            if (!best.isValid() || v.rootPath() == QLatin1String("/data") || (best.rootPath() != QLatin1String("/data")
+                                                                              && v.rootPath().size() < best.rootPath().size()))
+                best = v;
+        }
+        if (best.isValid())
+            return best;
+    }
+    const QStorageInfo data(QStringLiteral("/data"));
+    if (data.isValid() && data.isReady() && data.rootPath() == QLatin1String("/data") && data.device() != root.device())
+        return data;
+    if (home.isValid() && home.isReady() && root.isValid() && home.device() != root.device())
+        return home;
+    return {};
 }
 } // namespace
 
@@ -93,10 +163,34 @@ OverviewPage::OverviewPage(Settings *settings, QWidget *parent)
     auto *ml = new QHBoxLayout(main);
     ml->setContentsMargins(24, 18, 24, 18);
     ml->setSpacing(28);
+    // What the colours in the gauge stand for: the four things Disk Control cleans.
+    const Theme *th = Theme::instance();
+    auto *legend = new QVBoxLayout;
+    legend->setSpacing(4);
+    legend->addStretch();
+    const std::pair<QString, QColor> keys[] = {{tr("Junk files"), th->junkColor()},
+                                               {tr("Large & old files"), th->largeColor()},
+                                               {tr("Duplicates"), th->duplicatesColor()},
+                                               {tr("App leftovers"), th->leftoversColor()}};
+    for (const auto &k : keys) {
+        auto *row = new LegendRow(k.first);
+        row->setValue(QString(), k.second);
+        row->setMinimumWidth(row->fontMetrics().horizontalAdvance(k.first) + 24); // never cut off
+        legend->addWidget(row);
+    }
+    legend->addStretch();
+    ml->addLayout(legend, 3);
+    auto *gaugeBox = new QVBoxLayout;
+    gaugeBox->setSpacing(6);
     m_gauge = new RingGauge;
     m_gauge->setMinimumSize(150, 150);
     m_gauge->setMaximumHeight(190);
-    ml->addWidget(m_gauge, 4);
+    gaugeBox->addWidget(m_gauge, 1);
+    m_reclaim = makeLabel(QString(), 0.95, true);
+    m_reclaim->setAlignment(Qt::AlignHCenter);
+    m_reclaim->setWordWrap(true);
+    gaugeBox->addWidget(m_reclaim);
+    ml->addLayout(gaugeBox, 4);
     auto *info = new QVBoxLayout;
     info->setSpacing(6);
     m_diskTitle = makeLabel(tr("Storage"), 1.45, true);
@@ -169,9 +263,12 @@ void OverviewPage::refresh()
     const qint64 total = main.bytesTotal(), avail = main.bytesAvailable();
     const qint64 used = total > avail ? total - avail : 0;
     const double f = total > 0 ? double(used) / double(total) : 0;
-    m_gauge->setValues(f, 0, f, tr("used"));
+    m_homeTotal = total;
+    m_homeUsed = used;
+    updateGauge();
     m_diskTitle->setText(main.isRoot() ? tr("Storage") : tr("Home folder disk"));
-    m_used->setValue(Format::bytes(used), t->levelColor(f));
+    m_used->setValue(Format::bytes(used), t->otherUsedColor());
+    Q_UNUSED(f)
     m_free->setValue(Format::bytes(avail), t->freeColor());
     m_total->setValue(Format::bytes(total), t->track());
 
@@ -205,27 +302,75 @@ void OverviewPage::refresh()
         addBar(tr("System (/)"), root.bytesAvailable(), root.bytesTotal());
     // Deepin's Data partition, where it keeps the users' files, when it is a partition of its own.
     if (m_settings->showDataPartition()) {
-        const QStorageInfo data(QStringLiteral("/data"));
-        if (data.isValid() && data.isReady() && data.rootPath() == QLatin1String("/data") && data.bytesTotal() > 0
-            && data.device() != root.device())
-            addBar(tr("Data (/data)"), data.bytesAvailable(), data.bytesTotal());
+        const QStorageInfo data = dataPartition(home, root);
+        if (data.isValid() && data.bytesTotal() > 0)
+            addBar(tr("Data (%1)").arg(data.rootPath()), data.bytesAvailable(), data.bytesTotal());
     }
-    // Every partition of the computer's own disks, each counted once.
-    qint64 allSize = 0, allAvail = 0;
-    QSet<QByteArray> seen;
+    // The computer's own disks, whole: their size as the disk reports it (what Deepin Disk
+    // Manager shows), and the free space of their mounted partitions, each counted once.
+    qint64 partSize = 0, allAvail = 0;
+    QSet<QString> seen, disks;
     for (const QStorageInfo &v : QStorageInfo::mountedVolumes()) {
-        if (!isLocalPartition(v) || seen.contains(v.device()))
+        const QString dev = canonicalDevice(v.device());
+        if (!isLocalPartition(v) || seen.contains(dev))
             continue;
-        seen.insert(v.device());
-        allSize += v.bytesTotal();
+        seen.insert(dev);
+        partSize += v.bytesTotal();
         allAvail += v.bytesAvailable();
+        diskNames(QFileInfo(QStringLiteral("/sys/class/block/") + QFileInfo(dev).fileName()).canonicalFilePath(), &disks);
     }
-    if (allSize <= 0) { // no block devices visible (a container, say): what is shown above
-        allSize = total;
+    qint64 diskSize = 0;
+    QStringList kinds;
+    for (const QString &d : qAsConst(disks)) {
+        const qint64 sectors = readSys(QStringLiteral("/sys/block/") + d + QStringLiteral("/size")).toLongLong();
+        if (sectors <= 0)
+            continue;
+        diskSize += sectors * 512; // the kernel always counts 512-byte sectors here
+        const bool ssd = readSys(QStringLiteral("/sys/block/") + d + QStringLiteral("/queue/rotational")) == "0";
+        kinds << tr("%1 %2").arg(nominalSize(sectors * 512), ssd ? tr("SSD") : tr("HDD"));
+    }
+    QString label = tr("Total disk space");
+    if (diskSize < partSize) { // no disk information (a container, say): the partitions
+        diskSize = partSize;
+    } else if (kinds.size() == 1) {
+        label = tr("Total disk space (%1)").arg(kinds.first());
+    }
+    if (diskSize <= 0) { // nothing visible at all: what is shown above
+        diskSize = total;
         allAvail = avail;
     }
-    addBar(tr("Total disk space"), allAvail, allSize,
-           tr("All partitions of this computer's disks, without removable drives."));
+    addBar(label, allAvail, diskSize,
+           tr("The whole size of this computer's disks, without removable drives. Disks are sold in "
+              "1000-based units, so a 512 GB disk holds %1 as counted here (1 GB = 1024 MB). Space outside "
+              "the mounted partitions (boot, swap, unallocated) counts as used.")
+               .arg(Format::bytes(qint64(512) * 1000 * 1000 * 1000)));
+}
+
+void OverviewPage::updateGauge()
+{
+    const Theme *t = Theme::instance();
+    using M = SisterApp::Module;
+    const double total = m_homeTotal > 0 ? double(m_homeTotal) : 1.0;
+    const std::pair<M, QColor> order[] = {{M::Junk, t->junkColor()},
+                                          {M::LargeFiles, t->largeColor()},
+                                          {M::Duplicates, t->duplicatesColor()},
+                                          {M::Leftovers, t->leftoversColor()}};
+    QVector<RingGauge::Segment> segs;
+    qint64 reclaim = 0;
+    bool pending = false;
+    for (const auto &o : order) {
+        const qint64 b = m_found[int(o.first)];
+        if (b < 0)
+            pending = true;
+        segs.append({qMax<qint64>(0, b) / total, o.second});
+        reclaim += qMax<qint64>(0, b);
+    }
+    m_gauge->setSegments(segs, double(m_homeUsed) / total, t->otherUsedColor(), tr("used"));
+    if (reclaim > 0)
+        m_reclaim->setText(pending ? tr("At least %1 can be reclaimed so far").arg(Format::bytes(reclaim))
+                                   : tr("Up to %1 can be reclaimed").arg(Format::bytes(reclaim)));
+    else
+        m_reclaim->setText(pending ? tr("Checking what can be reclaimed…") : tr("Nothing to reclaim"));
 }
 
 void OverviewPage::setChecking(SisterApp::Module module)
@@ -243,6 +388,10 @@ void OverviewPage::setMeasure(SisterApp::Module module, qint64 bytes, int items,
     QLabel *note = m_notes[int(module)];
     if (!note)
         return;
+    if (module != M::Overview) {
+        m_found[int(module)] = known ? qMax<qint64>(0, bytes) : 0;
+        updateGauge();
+    }
     if (!known || bytes < 0) {
         note->hide();
         return;

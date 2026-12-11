@@ -1,3 +1,18 @@
+disk-control (0.3.0) unstable; urgency=medium
+
+  * Overview: the gauge shows in colour how much space junk files, large
+    and old files, duplicates and app leftovers take, with a legend beside
+    it and how much could be reclaimed under it.
+  * Overview: Deepin's Data partition is found by its label (_dde_data),
+    its /data mount, or as the partition holding the home folder.
+  * Overview: the total disk space is the real size of the computer's
+    disks, as Deepin Disk Manager shows it, with the disk's size as sold
+    (for example "512 GB SSD").
+  * Created by Eli Linares for https://deepinenespañol.org/ -
+    https://realact.net
+
+ -- Eli Linares <noreply@users.noreply.github.com>  Fri, 11 Dec 2026 16:30:00 +0000
+
 disk-control (0.2.0) unstable; urgency=medium
 
   * Overview: the Large & old files, Duplicates and App leftovers cards

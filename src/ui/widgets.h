@@ -38,13 +38,20 @@ class RingGauge : public QWidget
     Q_OBJECT
 public:
     explicit RingGauge(QWidget *parent = nullptr);
-    void setValues(double appFraction, double cacheFraction, double usedFraction, const QString &caption);
+    struct Segment {
+        double fraction; // of the whole ring
+        QColor color;
+    };
+    // Coloured segments from the top, clockwise; then the rest of usedFraction in restColor.
+    void setSegments(const QVector<Segment> &segments, double usedFraction, const QColor &restColor,
+                     const QString &caption);
     QSize sizeHint() const override { return {220, 220}; }
 protected:
     void paintEvent(QPaintEvent *) override;
 private:
-    double m_app = 0, m_cache = 0, m_used = 0;
-    double m_shownApp = 0, m_shownCache = 0;
+    QVector<Segment> m_segs, m_shown; // m_shown: where the animation starts from
+    double m_used = 0, m_shownUsed = 0;
+    QColor m_rest;
     QString m_caption;
     QVariantAnimation m_anim;
 };

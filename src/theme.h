@@ -30,6 +30,12 @@ public:
     QColor warn() const { return QColor(0xFF, 0x9F, 0x0A); }
     QColor bad() const { return QColor(0xFF, 0x45, 0x3A); }
     QColor levelColor(double fraction) const;
+    // What each tool found, in the Overview's gauge and its legend (after Deepin Disk Manager's palette).
+    QColor junkColor() const { return QColor(0x4D, 0xA3, 0xF5); }       // light blue
+    QColor largeColor() const { return QColor(0xF6, 0xC9, 0x32); }      // yellow
+    QColor duplicatesColor() const { return QColor(0x8E, 0x6C, 0xF0); } // purple
+    QColor leftoversColor() const { return QColor(0xF5, 0x82, 0x1F); }  // orange
+    QColor otherUsedColor() const { return isDark() ? QColor(0x8A, 0x94, 0xA6) : QColor(0x9A, 0xA3, 0xB2); }
 
     static constexpr int Radius = 18;      // window and large card radius (Deepin uses 18 for windows)
     static constexpr int SmallRadius = 10; // buttons, list rows
