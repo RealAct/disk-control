@@ -413,6 +413,10 @@ private slots:
 
     void leftovers()
     {
+        // The test home is a temporary folder: don't let the runner's own XDG folders
+        // (CI sets XDG_CONFIG_HOME, for example) point the scan somewhere else.
+        for (const char *v : {"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"})
+            qunsetenv(v);
         QTemporaryDir t;
         const QByteArray home = canon(t.path());
         writeFile(home + "/.config/google-chrome/Default/Prefs", "x");     // removed package
