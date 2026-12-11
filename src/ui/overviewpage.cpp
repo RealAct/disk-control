@@ -171,12 +171,17 @@ OverviewPage::OverviewPage(Settings *settings, QWidget *parent)
     const std::pair<QString, QColor> keys[] = {{tr("Junk files"), th->junkColor()},
                                                {tr("Large & old files"), th->largeColor()},
                                                {tr("Duplicates"), th->duplicatesColor()},
-                                               {tr("App leftovers"), th->leftoversColor()}};
+                                               {tr("App leftovers"), th->leftoversColor()},
+                                               // The rest of the used space on this disk: the user's own files and app data.
+                                               {tr("Other files"), th->otherUsedColor()}};
     for (const auto &k : keys) {
         auto *row = new LegendRow(k.first);
         row->setValue(QString(), k.second);
         row->setMinimumWidth(row->fontMetrics().horizontalAdvance(k.first) + 24); // never cut off
         legend->addWidget(row);
+        if (&k == &keys[4]) // the grey follows the light or dark theme
+            connect(Theme::instance(), &Theme::changed, row,
+                    [row] { row->setValue(QString(), Theme::instance()->otherUsedColor()); });
     }
     legend->addStretch();
     ml->addLayout(legend, 3);
@@ -267,7 +272,7 @@ void OverviewPage::refresh()
     m_homeUsed = used;
     updateGauge();
     m_diskTitle->setText(main.isRoot() ? tr("Storage") : tr("Home folder disk"));
-    m_used->setValue(Format::bytes(used), t->otherUsedColor());
+    m_used->setValue(Format::bytes(used), t->accent());
     Q_UNUSED(f)
     m_free->setValue(Format::bytes(avail), t->freeColor());
     m_total->setValue(Format::bytes(total), t->track());
@@ -304,7 +309,10 @@ void OverviewPage::refresh()
     if (m_settings->showDataPartition()) {
         const QStorageInfo data = dataPartition(home, root);
         if (data.isValid() && data.bytesTotal() > 0)
-            addBar(tr("Data (%1)").arg(data.rootPath()), data.bytesAvailable(), data.bytesTotal());
+            // Deepin can mount the partition in several places (/var, /home, /opt…): name it by
+            // where it lives only when that is the familiar /data.
+            addBar(data.rootPath() == QLatin1String("/data") ? tr("Data (/data)") : tr("Data partition"),
+                   data.bytesAvailable(), data.bytesTotal());
     }
     // The computer's own disks, whole: their size as the disk reports it (what Deepin Disk
     // Manager shows), and the free space of their mounted partitions, each counted once.

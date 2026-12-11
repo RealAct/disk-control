@@ -10,7 +10,7 @@ Disk Control is the sister app of [Memory Control](https://github.com/RealAct/me
 ## Features
 
 - **Overview**: how full your home disk is, with the space taken by junk files, large & old files,
-  duplicates and app leftovers drawn in colour in the gauge (legend on its left) and how much
+  duplicates and app leftovers drawn in colour in the gauge, the rest in grey as Other files (legend on its left) and how much
   could be reclaimed under it; the system disk when it is separate, Deepin's Data partition
   (optional in Options → Overview) and the total size of your disks, as Deepin Disk Manager shows it.
   Each tool's card shows how much it found (junk and leftovers that can be cleaned, space held
@@ -156,7 +156,7 @@ To build one yourself, on the system you want to install it on:
 ```sh
 sudo apt install devscripts debhelper
 dpkg-buildpackage -us -uc -b
-sudo apt install ../disk-control_0.3.0_amd64.deb
+sudo apt install ../disk-control_0.3.1_amd64.deb
 ```
 
 The package build fails if any installed file is missing the credits (`tests/check-credits.sh`).

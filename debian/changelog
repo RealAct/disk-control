@@ -1,3 +1,14 @@
+disk-control (0.3.1) unstable; urgency=medium
+
+  * Overview: the legend also lists "Other files", the grey part of the
+    gauge (the rest of the used space on the home folder's disk).
+  * Overview: the Data partition is called "Data partition" unless it is
+    mounted on /data (Deepin can mount it on /var, /home and more).
+  * Created by Eli Linares for https://deepinenespañol.org/ -
+    https://realact.net
+
+ -- Eli Linares <noreply@users.noreply.github.com>  Fri, 11 Dec 2026 17:00:00 +0000
+
 disk-control (0.3.0) unstable; urgency=medium
 
   * Overview: the gauge shows in colour how much space junk files, large

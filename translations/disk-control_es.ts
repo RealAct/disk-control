@@ -1095,10 +1095,6 @@
             <translation>%1 TB</translation>
         </message>
         <message>
-            <source>Data (%1)</source>
-            <translation>Data (%1)</translation>
-        </message>
-        <message>
             <source>%1 %2</source>
             <translation>%1 %2</translation>
         </message>
@@ -1133,6 +1129,18 @@
         <message>
             <source>Nothing to reclaim</source>
             <translation>Nada que recuperar</translation>
+        </message>
+        <message>
+            <source>Other files</source>
+            <translation>Otros archivos</translation>
+        </message>
+        <message>
+            <source>Data (/data)</source>
+            <translation>Data (/data)</translation>
+        </message>
+        <message>
+            <source>Data partition</source>
+            <translation>Partición Data</translation>
         </message>
     </context>
     <context>

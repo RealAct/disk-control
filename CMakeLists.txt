@@ -1,6 +1,6 @@
 # Disk Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
 cmake_minimum_required(VERSION 3.16)
-project(disk-control VERSION 0.3.0 LANGUAGES C CXX
+project(disk-control VERSION 0.3.1 LANGUAGES C CXX
         DESCRIPTION "Lightweight disk cleanup app for Deepin and Debian-based desktops")
 
 set(CMAKE_CXX_STANDARD 17)
