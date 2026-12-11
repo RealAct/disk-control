@@ -1,0 +1,54 @@
+# Disk Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: qt5-dtk
+            packages: qtbase5-dev libqt5svg5-dev qttools5-dev qttools5-dev-tools libdtkwidget-dev
+            flags: -DDC_DTK=ON
+          - name: qt6
+            packages: qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
+            flags: -DDC_QT6=ON -DDC_DTK=OFF
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential cmake ${{ matrix.packages }}
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON ${{ matrix.flags }}
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential devscripts debhelper cmake pkgconf qtbase5-dev libqt5svg5-dev qttools5-dev qttools5-dev-tools libdtkwidget-dev lintian
+      - name: Build package
+        run: dpkg-buildpackage -us -uc -b
+      - name: Lintian
+        run: lintian --fail-on error ../disk-control_*.deb
+      - name: Check the credits are in every packaged file
+        run: sh tests/check-credits.sh ../disk-control_*.deb
+      - name: Collect package
+        run: mkdir dist && mv ../disk-control_*.deb dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disk-control-ubuntu-24.04
+          path: dist/*.deb

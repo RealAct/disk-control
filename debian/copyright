@@ -1,0 +1,16 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: disk-control
+Source: https://github.com/RealAct/disk-control
+Comment: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
+
+Files: *
+Copyright: 2026 Eli Linares
+License: GPL-3.0-or-later
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+Files: data/io.github.realact.DiskControl.metainfo.xml
+Copyright: 2026 Eli Linares
+License: CC0-1.0
+ On Debian systems, the complete text of the CC0 1.0 Universal license
+ can be found in /usr/share/common-licenses/CC0-1.0.

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Disk Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net -->
+<component type="desktop-application">
+  <id>io.github.realact.DiskControl</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Disk Control</name>
+  <summary>Clean up your disk safely</summary>
+  <developer id="net.realact">
+    <name>Eli Linares</name>
+  </developer>
+  <description>
+    <p>Disk Control frees up disk space on Deepin and other Debian-based desktops. It shows exactly what it
+    found and asks before removing anything.</p>
+    <ul>
+      <li>Junk files: app caches, thumbnails, old temporary files, the trash, downloaded packages, rotated logs and crash reports</li>
+      <li>Large and old files, by size and by how long they have been untouched</li>
+      <li>Duplicates, compared by content, always keeping one copy</li>
+      <li>Leftovers of removed apps: settings, Flatpak data and broken menu entries</li>
+      <li>Moves files to the trash by default; system cleaning goes through a minimal, polkit-guarded helper</li>
+      <li>Opens Memory Control, its sister app for RAM</li>
+    </ul>
+    <p>Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net</p>
+  </description>
+  <launchable type="desktop-id">io.github.realact.DiskControl.desktop</launchable>
+  <url type="homepage">https://github.com/RealAct/disk-control</url>
+  <url type="contact">https://realact.net</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-11">
+      <description>
+        <p>First release: junk files, large and old files, duplicates, app leftovers, tray icon and Memory Control integration.</p>
+      </description>
+    </release>
+  </releases>
+</component>

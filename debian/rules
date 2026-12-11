@@ -1,0 +1,25 @@
+#!/usr/bin/make -f
+# Disk Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
+#
+# Qt 5 is built with reduce-relocations: LTO code generation as PIE breaks its
+# signal/slot pointer identity (crash at startup), so keep LTO off.
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+
+%:
+	dh $@ --buildsystem=cmake
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBEXECDIR=libexec -DDC_DTK=AUTO
+
+# No separate -dbgsym package: every file Disk Control ships carries its credits,
+# and detached debug symbols would not.
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
+
+# dwz would leave a shared debug file in the package; it is not needed without -dbgsym.
+override_dh_dwz:
+
+# Every installed file must carry the credit line (see tests/check-credits.sh).
+override_dh_builddeb:
+	sh tests/check-credits.sh debian/disk-control
+	dh_builddeb

@@ -1,0 +1,39 @@
+# Disk Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
+[Desktop Entry]
+Type=Application
+Name=Disk Control
+GenericName=Disk Cleaner
+GenericName[es]=Limpiador de disco
+Comment=Clean junk files, find large and old files, duplicates and app leftovers
+Comment[es]=Limpia archivos basura, encuentra archivos grandes y antiguos, duplicados y restos de aplicaciones
+Exec=disk-control
+Icon=io.github.realact.DiskControl
+Terminal=false
+Categories=System;Utility;Filesystem;Qt;
+Keywords=disk;cleaner;junk;cache;duplicates;large;files;leftovers;space;
+Keywords[es]=disco;limpiador;basura;caché;duplicados;grandes;archivos;restos;espacio;
+StartupNotify=true
+StartupWMClass=disk-control
+SingleMainWindow=true
+Actions=junk;large-files;duplicates;leftovers;
+X-Deepin-Vendor=user-custom
+
+[Desktop Action junk]
+Name=Clean Junk Files
+Name[es]=Limpiar archivos basura
+Exec=disk-control --module=junk
+
+[Desktop Action large-files]
+Name=Find Large & Old Files
+Name[es]=Buscar archivos grandes y antiguos
+Exec=disk-control --module=large-files
+
+[Desktop Action duplicates]
+Name=Find Duplicates
+Name[es]=Buscar duplicados
+Exec=disk-control --module=duplicates
+
+[Desktop Action leftovers]
+Name=Find App Leftovers
+Name[es]=Buscar restos de aplicaciones
+Exec=disk-control --module=leftovers

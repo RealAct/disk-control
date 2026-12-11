@@ -1,0 +1,6 @@
+// Disk Control: created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
+#pragma once
+#define DC_VERSION      "@PROJECT_VERSION@"
+#define DC_APP_ID       "@DC_APP_ID@"
+#define DC_POLKIT_ID    "@DC_POLKIT_ID@"
+#define DC_HELPER_PATH  "@DC_HELPER_PATH@"

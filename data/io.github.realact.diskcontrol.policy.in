@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Disk Control: created by Eli Linares for https://deepinenespañol.org/ - https://realact.net -->
+<policyconfig>
+  <vendor>Disk Control</vendor>
+  <vendor_url>https://github.com/RealAct/disk-control</vendor_url>
+  <icon_name>io.github.realact.DiskControl</icon_name>
+  <!-- Started by hand from the Junk files page: removes downloaded packages, rotated logs,
+       crash reports and old journal entries (fixed folders and patterns only). -->
+  <action id="@DC_POLKIT_ID@.clean-system">
+    <description>Clean system junk files</description>
+    <description xml:lang="es">Limpiar archivos basura del sistema</description>
+    <message>Disk Control needs your permission to clean system files.</message>
+    <message xml:lang="es">Disk Control necesita tu permiso para limpiar archivos del sistema.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@DC_HELPER_PATH@</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">clean-system</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+  <!-- Started by hand from the App leftovers page: dpkg purge of packages that are
+       already removed (the helper reads the list from dpkg itself). -->
+  <action id="@DC_POLKIT_ID@.purge-configs">
+    <description>Remove the settings of uninstalled packages</description>
+    <description xml:lang="es">Eliminar la configuración de paquetes desinstalados</description>
+    <message>Disk Control needs your permission to remove the settings of uninstalled packages.</message>
+    <message xml:lang="es">Disk Control necesita tu permiso para eliminar la configuración de paquetes desinstalados.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@DC_HELPER_PATH@</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">purge-configs</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+</policyconfig>

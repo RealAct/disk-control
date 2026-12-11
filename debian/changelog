@@ -1,0 +1,16 @@
+disk-control (0.1.0) unstable; urgency=medium
+
+  * First release: junk files, large and old files, duplicates and app
+    leftovers, with a review list and a confirmation before anything is
+    removed. Files go to the trash by default.
+  * System clean-ups (downloaded packages, rotated logs, crash reports, the
+    journal, settings of removed packages) through a minimal helper that
+    only runs through pkexec and polkit.
+  * System tray icon, low disk space warning, and a button to open Memory
+    Control. Opens straight to a tool when Memory Control asks for one
+    (disk-control --module=...).
+  * English and Spanish.
+  * Created by Eli Linares for https://deepinenespañol.org/ -
+    https://realact.net
+
+ -- Eli Linares <noreply@users.noreply.github.com>  Fri, 11 Dec 2026 12:00:00 +0000
