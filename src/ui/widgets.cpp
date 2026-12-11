@@ -90,22 +90,28 @@ RingGauge::RingGauge(QWidget *parent)
     connect(Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
 }
 
-void RingGauge::setValues(double app, double cache, double used, const QString &caption)
+void RingGauge::setSegments(const QVector<Segment> &segments, double used, const QColor &rest, const QString &caption)
 {
     // Remember where the animation currently is, then glide to the new values.
     const double t = m_anim.state() == QAbstractAnimation::Running ? m_anim.currentValue().toDouble() : 1.0;
-    m_shownApp = m_shownApp + (m_app - m_shownApp) * t;
-    m_shownCache = m_shownCache + (m_cache - m_shownCache) * t;
-    m_app = app;
-    m_cache = cache;
+    QVector<Segment> from = segments;
+    for (int i = 0; i < from.size(); ++i) {
+        const double was = i < m_shown.size() ? m_shown.at(i).fraction : 0;
+        const double target = i < m_segs.size() ? m_segs.at(i).fraction : 0;
+        from[i].fraction = was + (target - was) * t;
+    }
+    m_shownUsed = m_shownUsed + (m_used - m_shownUsed) * t;
+    m_shown = from;
+    m_segs = segments;
     m_used = used;
+    m_rest = rest;
     m_caption = caption;
     if (isVisible()) {
         m_anim.stop();
         m_anim.start();
     } else {
-        m_shownApp = app;
-        m_shownCache = cache;
+        m_shown = segments;
+        m_shownUsed = used;
     }
     update();
 }
@@ -120,21 +126,32 @@ void RingGauge::paintEvent(QPaintEvent *)
     const QRectF r((width() - side) / 2 + pen / 2, (height() - side) / 2 + pen / 2, side - pen, side - pen);
 
     const double k = m_anim.state() == QAbstractAnimation::Running ? m_anim.currentValue().toDouble() : 1.0;
-    const double app = m_shownApp + (m_app - m_shownApp) * k;
-    const double cache = m_shownCache + (m_cache - m_shownCache) * k;
+    auto lerp = [k](double a, double b) { return a + (b - a) * k; };
 
     p.setBrush(Qt::NoBrush);
     p.setPen(QPen(t->track(), pen, Qt::SolidLine, Qt::FlatCap));
     p.drawEllipse(r);
 
-    const int start = 90 * 16;
-    const int appSpan = -int(app * 360 * 16);
-    const int cacheSpan = -int(cache * 360 * 16);
-    p.setPen(QPen(t->cacheColor(), pen, Qt::SolidLine, Qt::FlatCap));
-    p.drawArc(r, start + appSpan, cacheSpan);
-    QColor appColor = t->levelColor(m_used);
-    p.setPen(QPen(appColor, pen, Qt::SolidLine, Qt::FlatCap));
-    p.drawArc(r, start, appSpan);
+    // Angles in 1/16 degree, clockwise from the top. The segments never run past the used part.
+    const double used = qBound(0.0, lerp(m_shownUsed, m_used), 1.0);
+    double at = 0;
+    auto arc = [&](double from, double span, const QColor &c) {
+        if (span <= 0)
+            return;
+        p.setPen(QPen(c, pen, Qt::SolidLine, Qt::FlatCap));
+        p.drawArc(r, 90 * 16 - int(from * 360 * 16), -qMax(1, int(span * 360 * 16)));
+    };
+    // The rest of the used space first, underneath, so rounding never leaves a gap.
+    arc(0, used, m_rest);
+    for (int i = 0; i < m_segs.size(); ++i) {
+        const double was = i < m_shown.size() ? m_shown.at(i).fraction : 0;
+        double span = qMax(0.0, lerp(was, m_segs.at(i).fraction));
+        if (m_segs.at(i).fraction > 0)
+            span = qMax(span, 0.012); // anything found stays visible, if only as a sliver
+        span = qMin(span, used - at);
+        arc(at, span, m_segs.at(i).color);
+        at += qMax(0.0, span);
+    }
 
     // Centre text.
     p.setPen(t->text());

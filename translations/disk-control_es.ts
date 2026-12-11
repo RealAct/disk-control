@@ -1056,16 +1056,8 @@
             <translation>Nada que limpiar</translation>
         </message>
         <message>
-            <source>Data (/data)</source>
-            <translation>Data (/data)</translation>
-        </message>
-        <message>
             <source>Total disk space</source>
             <translation>Espacio total en disco</translation>
-        </message>
-        <message>
-            <source>All partitions of this computer's disks, without removable drives.</source>
-            <translation>Todas las particiones de los discos de este equipo, sin las unidades extraíbles.</translation>
         </message>
         <message>
             <source>Checking…</source>
@@ -1093,6 +1085,54 @@
         <message>
             <source>No leftovers found</source>
             <translation>No se encontraron restos</translation>
+        </message>
+        <message>
+            <source>%1 GB</source>
+            <translation>%1 GB</translation>
+        </message>
+        <message>
+            <source>%1 TB</source>
+            <translation>%1 TB</translation>
+        </message>
+        <message>
+            <source>Data (%1)</source>
+            <translation>Data (%1)</translation>
+        </message>
+        <message>
+            <source>%1 %2</source>
+            <translation>%1 %2</translation>
+        </message>
+        <message>
+            <source>SSD</source>
+            <translation>SSD</translation>
+        </message>
+        <message>
+            <source>HDD</source>
+            <translation>HDD</translation>
+        </message>
+        <message>
+            <source>Total disk space (%1)</source>
+            <translation>Espacio total en disco (%1)</translation>
+        </message>
+        <message>
+            <source>The whole size of this computer's disks, without removable drives. Disks are sold in 1000-based units, so a 512 GB disk holds %1 as counted here (1 GB = 1024 MB). Space outside the mounted partitions (boot, swap, unallocated) counts as used.</source>
+            <translation>El tamaño completo de los discos de este equipo, sin las unidades extraíbles. Los discos se venden en unidades de base 1000, así que un disco de 512 GB tiene %1 contados aquí (1 GB = 1024 MB). El espacio fuera de las particiones montadas (arranque, intercambio, sin asignar) cuenta como usado.</translation>
+        </message>
+        <message>
+            <source>At least %1 can be reclaimed so far</source>
+            <translation>Por ahora se pueden recuperar al menos %1</translation>
+        </message>
+        <message>
+            <source>Up to %1 can be reclaimed</source>
+            <translation>Se pueden recuperar hasta %1</translation>
+        </message>
+        <message>
+            <source>Checking what can be reclaimed…</source>
+            <translation>Comprobando cuánto se puede recuperar…</translation>
+        </message>
+        <message>
+            <source>Nothing to reclaim</source>
+            <translation>Nada que recuperar</translation>
         </message>
     </context>
     <context>
@@ -1150,6 +1190,10 @@
         <message>
             <source>Open</source>
             <translation>Abrir</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Comprobando…</translation>
         </message>
     </context>
     <context>

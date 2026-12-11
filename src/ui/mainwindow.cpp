@@ -181,7 +181,8 @@ MainWindow::MainWindow(Settings *settings, Privileged *priv, QWidget *parent)
     m_tools[2] = m_large;
     m_tools[3] = m_dupes;
     m_tools[4] = m_leftovers;
-    m_stack->addWidget(pageWrap(m_overview, true));
+    m_overviewArea = qobject_cast<QScrollArea *>(pageWrap(m_overview, true));
+    m_stack->addWidget(m_overviewArea);
     for (int i = 1; i < 5; ++i)
         m_stack->addWidget(pageWrap(m_tools[i], false));
     h->addWidget(m_stack, 1);
@@ -203,7 +204,7 @@ MainWindow::MainWindow(Settings *settings, Privileged *priv, QWidget *parent)
     for (int i = 1; i < 5; ++i)
         contentW = qMax(contentW, m_tools[i]->minimumSizeHint().width() + 24);
     // Tall enough for the whole Overview (its disk rows and the cards' notes) without scrolling.
-    const int overviewH = m_overview->sizeHint().height() + 44 /* page margins */ + 50 /* title bar */ + 24 /* notes */;
+    const int overviewH = m_overview->sizeHint().height() + 44 /* page margins */ + 50 /* title bar */ ;
     QSize want(qMax(1060, side->width() + 20 + contentW), qMax(780, overviewH));
     if (const QScreen *s = screen()) {
         const QSize avail = s->availableGeometry().size();
@@ -267,6 +268,16 @@ void MainWindow::showEvent(QShowEvent *e)
         m_tools[i]->activate();
     if (!m_shownOnce) {
         m_shownOnce = true;
+        // Grow to fit the whole Overview (its text wraps, so only now is its height known).
+        QTimer::singleShot(0, this, [this] {
+            const int need = m_overviewArea->widget()->heightForWidth(m_overviewArea->viewport()->width());
+            const int extra = need - m_overviewArea->viewport()->height();
+            const QScreen *s = screen();
+            if (extra > 0 && s) {
+                const int room = s->availableGeometry().height() - frameGeometry().height();
+                resize(width(), height() + qMin(extra, qMax(0, room)));
+            }
+        });
         // Measure each tool quietly in the background, one after the other, for the
         // Overview's cards. Each scan runs at low priority and only once per session.
         m_measureQueue = {1, 4, 2, 3}; // junk, leftovers, large files, then the slowest: duplicates
