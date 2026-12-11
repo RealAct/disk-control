@@ -1,0 +1,114 @@
+# Disk Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
+name: packages
+
+# Builds the .deb natively on each target distribution, so its dependencies use
+# that distribution's package names (a .deb built on Ubuntu 24.04 asks for its
+# "t64" libraries, which Deepin and Debian 12 do not have).
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: deb (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: deepin-23
+            image: linuxdeepin/deepin:23
+          - target: deepin-25
+            image: linuxdeepin/deepin:25
+          - target: debian-12
+            image: debian:bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential devscripts debhelper cmake pkgconf \
+            qtbase5-dev libqt5svg5-dev qttools5-dev qttools5-dev-tools libdtkwidget-dev
+      - name: Check the tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          pkg="$(dpkg-parsechangelog -S Version)"
+          if [ "v$pkg" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME points at a commit whose package version is $pkg. Merge the version bump to main first, then tag it."
+            exit 1
+          fi
+      - name: Build package
+        run: dpkg-buildpackage -us -uc -b
+      - name: Show package metadata
+        run: dpkg-deb -I ../disk-control_*.deb
+      - name: Install and smoke-test the package
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y ../disk-control_*.deb
+          test -x /usr/libexec/disk-control/disk-control-helper
+          rc=0; /usr/libexec/disk-control/disk-control-helper bogus || rc=$?
+          test "$rc" -eq 2  # rejects unknown commands
+          rc=0; /usr/libexec/disk-control/disk-control-helper clean-system /etc || rc=$?
+          test "$rc" -eq 2  # never takes paths
+          su nobody -s /bin/sh -c 'QT_QPA_PLATFORM=offscreen disk-control --version'
+          rc=0; QT_QPA_PLATFORM=offscreen disk-control --version || rc=$?
+          test "$rc" -eq 1  # refuses to run as root
+      - name: Check the credits are in every packaged file
+        run: sh tests/check-credits.sh ../disk-control_*.deb
+      - name: Collect package
+        run: |
+          mkdir dist
+          for f in ../disk-control_*.deb; do mv "$f" "dist/$(basename "${f%.deb}")_${{ matrix.target }}.deb"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disk-control-${{ matrix.target }}
+          path: dist/*.deb
+
+  # Publishes a release with the packages attached:
+  #  * automatically, when a push to main carries a version (debian/changelog)
+  #    that has no tag yet, so merging a version bump is the whole release;
+  #  * or for a vX.Y.Z tag / release made by hand on GitHub.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    needs: deb
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decide the release tag
+        id: v
+        run: |
+          version="$(head -n1 debian/changelog | sed -E 's/^[^(]*\(([^)]+)\).*/\1/')"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already tagged; nothing to release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v$version" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.v.outputs.skip == 'false'
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        if: steps.v.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Disk Control $TAG" --generate-notes
+          gh release upload "$TAG" dist/*.deb --clobber

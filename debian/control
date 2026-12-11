@@ -1,0 +1,34 @@
+Source: disk-control
+Section: utils
+Priority: optional
+Maintainer: Eli Linares <noreply@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkgconf | pkg-config,
+               qtbase5-dev,
+               libqt5svg5-dev,
+               qttools5-dev,
+               qttools5-dev-tools,
+               libdtkwidget-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/RealAct/disk-control
+Vcs-Git: https://github.com/RealAct/disk-control.git
+Rules-Requires-Root: no
+
+Package: disk-control
+Architecture: linux-any
+Depends: ${shlibs:Depends}, ${misc:Depends}, pkexec | policykit-1
+Recommends: polkitd | policykit-1, qttranslations5-l10n
+Suggests: memory-control
+Description: Safe disk cleanup for Deepin and Debian-based desktops
+ Disk Control frees up disk space: it finds junk files (caches, thumbnails,
+ old temporary files, the trash, downloaded packages, rotated logs, crash
+ reports), large and old files, duplicate files and the leftovers of removed
+ apps. It shows what it found and asks before removing anything; files go to
+ the trash by default.
+ .
+ System clean-ups go through a small helper that only runs through pkexec
+ and polkit; the app itself never runs as root. It can open Memory Control,
+ its sister app for RAM.
+ .
+ Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net

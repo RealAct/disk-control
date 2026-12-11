@@ -1,0 +1,18 @@
+<!DOCTYPE RCC>
+<!-- Disk Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net -->
+<RCC version="1.0">
+  <qresource prefix="/icons">
+    <file alias="disk-control.svg">icons/disk-control.svg</file>
+    <file alias="memory-control.svg">icons/memory-control.svg</file>
+    <file alias="nav-overview.svg">icons/nav-overview.svg</file>
+    <file alias="nav-memory.svg">icons/nav-memory.svg</file>
+    <file alias="nav-options.svg">icons/nav-options.svg</file>
+    <file alias="nav-about.svg">icons/nav-about.svg</file>
+    <file alias="junk.svg">icons/junk.svg</file>
+    <file alias="large.svg">icons/large.svg</file>
+    <file alias="duplicates.svg">icons/duplicates.svg</file>
+    <file alias="leftovers.svg">icons/leftovers.svg</file>
+    <file alias="spider-logo.png">icons/spider-logo.png</file>
+    <file alias="spider-logo-dark.png">icons/spider-logo-dark.png</file>
+  </qresource>
+</RCC>

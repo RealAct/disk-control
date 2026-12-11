@@ -1,0 +1,53 @@
+.\" Disk Control: Created by Eli Linares for https://deepinenespañol.org/ - https://realact.net
+.TH DISK-CONTROL 1 "December 2026" "disk-control 0.1.0" "User Commands"
+.SH NAME
+disk-control \- clean up disk space safely
+.SH SYNOPSIS
+.B disk-control
+[\fB\-\-module=\fR\fIjunk\fR|\fIlarge-files\fR|\fIduplicates\fR|\fIleftovers\fR|\fIoverview\fR]
+[\fB\-\-background\fR]
+.SH DESCRIPTION
+Disk Control finds junk files, large and old files, duplicate files and the
+leftovers of removed apps, shows what it found and removes only what you choose.
+It runs as the normal user and refuses to run as root; the few system-wide
+clean-ups (downloaded packages, rotated logs, crash reports, the journal and the
+settings of removed packages) go through
+.BR pkexec (1)
+and a small helper guarded by polkit.
+.PP
+Only one instance runs per session. Starting it again raises the open window and
+switches to the requested module.
+.SH OPTIONS
+.TP
+.BI \-\-module= name
+Open a tool:
+.IR junk ,
+.IR large-files ,
+.IR duplicates ,
+.I leftovers
+or
+.IR overview .
+Any other name opens the overview. Memory Control uses this option.
+.TP
+.B \-\-background
+Start in the system tray without opening the main window.
+.TP
+.B \-h, \-\-help
+Show help.
+.TP
+.B \-v, \-\-version
+Show the version.
+.SH FILES
+.TP
+.I ~/.config/disk-control/disk-control.ini
+User settings.
+.TP
+.I /usr/libexec/disk-control/disk-control-helper
+Privileged helper, run only through pkexec.
+.SH AUTHOR
+Created by Eli Linares for https://deepinenespañol.org/
+.br
+https://realact.net
+.SH SEE ALSO
+.BR memory-control (1),
+.BR pkexec (1)
